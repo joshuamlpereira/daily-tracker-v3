@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daily Tracker — All Days</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Daily Tracker">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <header>
+    <h1>All Days</h1>
+  </header>
+  <main>
+    <section id="days" class="grid"></section>
+  </main>
+  <footer><small>Local-only • Data saved in your browser • v0.3</small></footer>
+
+  <script>
+    const KEY = 'entries_v1';
+    function load(){ 
+      try { return JSON.parse(localStorage.getItem(KEY) || '[]'); }
+      catch { return []; }
+    }
+
+    const todayISO = new Date().toISOString().slice(0,10);
+    let days = [...new Set(load().map(e => e.iso.slice(0,10)))];
+
+    if (!days.includes(todayISO)) days.push(todayISO);
+    days.sort().reverse();
+
+    const container = document.querySelector('#days');
+    days.forEach(d=>{
+      const link = document.createElement('a');
+      link.href = 'day.html?date=' + d;
+      link.className = 'day-tile';
+      link.textContent = d === todayISO ? d + " (Today)" : d;
+      container.appendChild(link);
+    });
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
